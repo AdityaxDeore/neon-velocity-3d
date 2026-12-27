@@ -91,7 +91,7 @@ def build_materials():
     noise = nt.nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 1500
     ramp = nt.nodes.new('ShaderNodeMapRange'); ramp.inputs['To Min'].default_value = 0.22; ramp.inputs['To Max'].default_value = 0.34
     nt.links.new(noise.outputs['Fac'], ramp.inputs['Value']); nt.links.new(ramp.outputs['Result'], b.inputs['Roughness'])
-    principled('Glass', (0.02, 0.025, 0.03), 0.02, 0.0, trans=0.85, alpha=0.55)
+    principled('Glass', (0.012, 0.014, 0.018), 0.03, 0.0, trans=0.55, alpha=0.9)   # dark smoked
     m, b = principled('Carbon', (0.02, 0.02, 0.022), 0.3, 0.2, 0.8)          # weave via checker
     nt = m.node_tree
     tc = nt.nodes.new('ShaderNodeTexCoord'); ck = nt.nodes.new('ShaderNodeTexChecker')
@@ -165,9 +165,11 @@ def loft(rings, cap=True):
     return bm
 
 def sweep(points, up, w, t, mat, cap=True):
-    """Rectangular section (w along `up`, t along side) along a 3D polyline."""
+    """Rectangular section (w along `up`, t along side; t may be per-point list) along a 3D polyline."""
     up = Vector(up).normalized(); rings = []
+    ts = t if isinstance(t, (list, tuple)) else [t] * len(points)
     for i, p in enumerate(points):
+        t = ts[i]
         p = Vector(p)
         a = Vector(points[max(i - 1, 0)]); b = Vector(points[min(i + 1, len(points) - 1)])
         tan = (b - a).normalized(); side = tan.cross(up).normalized(); u2 = side.cross(tan).normalized()
@@ -200,16 +202,18 @@ def subdivide(ob, lvl):
     bake(ob)
 
 # ---------------------------------------------------------------- body profiles (metres)
-HW = pchip([(-2.36, 0.74), (-2.335, 0.80), (-2.25, 0.875), (-2.0, 0.925), (-1.6, 0.945), (-1.23, 0.95),
+HW = pchip([(-2.36, 0.80), (-2.335, 0.85), (-2.25, 0.897), (-2.0, 0.925), (-1.6, 0.945), (-1.23, 0.95),
             (-0.75, 0.92), (-0.3, 0.887), (0.3, 0.887), (0.8, 0.90), (1.23, 0.915), (1.7, 0.89),
-            (2.0, 0.835), (2.15, 0.73), (2.235, 0.55), (2.26, 0.40)])
+            (2.0, 0.845), (2.15, 0.77), (2.235, 0.62), (2.26, 0.50)])
 ZB = pchip([(-2.36, 0.31), (-2.2, 0.24), (-1.9, 0.16), (-1.5, 0.135), (1.7, 0.13), (2.1, 0.15), (2.26, 0.22)])
 ZS = pchip([(-2.36, 0.50), (-2.0, 0.585), (-1.23, 0.625), (-0.3, 0.585), (0.5, 0.565), (1.23, 0.55),
             (2.0, 0.46), (2.26, 0.34)])
-ZT = pchip([(-2.36, 0.74), (-2.32, 0.89), (-2.22, 0.965), (-2.05, 0.94), (-1.5, 0.95), (-0.5, 0.95),
+ZT = pchip([(-2.36, 0.80), (-2.32, 0.905), (-2.22, 0.965), (-2.05, 0.94), (-1.5, 0.95), (-0.5, 0.95),
             (0.6, 0.905), (1.0, 0.85), (1.4, 0.78), (1.8, 0.69), (2.1, 0.585), (2.26, 0.44)])
 def RISE(x):  # fender crowns above hood / deck centre
-    return 0.085 * bump(x, AX, 1.1, 0.75) + 0.05 * bump(x, -AX, 0.9, 0.85)
+    return 0.10 * bump(x, AX, 1.1, 0.75) + 0.07 * bump(x, -AX, 0.9, 0.85)
+EU = pchip([(-2.4, 3.7), (-1.5, 3.4), (-0.6, 2.6), (2.3, 2.6)])          # upper squareness: flat rear deck
+CLO = pchip([(-2.4, 0.58), (-1.6, 0.56), (-0.5, 0.25), (2.3, 0.25)])     # haunch crease start (sharper at rear)
 
 def body_ring(x, N):
     hw, zb, zt, zs, rf = HW(x), ZB(x), ZT(x), ZS(x), RISE(x)
@@ -217,9 +221,10 @@ def body_ring(x, N):
     for j in range(N):
         th = 2 * math.pi * j / N; c, s = math.cos(th), math.sin(th)
         if s >= 0:   # upper: rounded, tumblehome, fender crown
-            yy = sgn(c) * abs(c) ** (2 / 2.6); zz = abs(s) ** (2 / 2.6)
+            e = EU(x); lo = CLO(x)
+            yy = sgn(c) * abs(c) ** (2 / e); zz = abs(s) ** (2 / e)
             y = hw * (1 - 0.05 * zz * zz) * yy; z = zs + (zt - zs) * zz
-            z += rf * sstep(0.25, 0.78, abs(y) / hw) * zz ** 0.5
+            z += rf * sstep(lo, min(0.86, lo + 0.26), abs(y) / hw) * zz ** 0.5
         else:        # lower: boxier, rocker tuck
             yy = sgn(c) * abs(c) ** (2 / 3.6); zz = abs(s) ** (2 / 3.6)
             y = hw * (1 - 0.075 * zz ** 1.5) * yy; z = zs - (zs - zb) * zz
@@ -323,12 +328,14 @@ def build_details(S):
     part('splitter', sp, smooth=False, loc=(2.02, 0, 0.115), scale=(0.27, 0.80, 1.0))
     # headlights: upright ovals on fender fronts with projector + DRL ring
     for s in (1, -1):
-        loc, n = S.front(s * 0.60, 0.63)
+        loc, n = S.down(1.90, s * 0.60)
         if not loc: continue
         q = n.to_track_quat('Z', 'Y')
+        part('headlight_bezel', bm_sphere(1.0, 'DarkTrim'), loc=tuple(loc - n * 0.03), quat=q, scale=(0.152, 0.128, 0.045))
         part('headlight_lens', bm_sphere(1.0, 'LensClear'), loc=tuple(loc - n * 0.02), quat=q, scale=(0.135, 0.115, 0.05))
         part('headlight_bowl', bm_sphere(1.0, 'Chrome'), loc=tuple(loc - n * 0.035), quat=q, scale=(0.128, 0.108, 0.04))
-        part('headlight_proj', bm_cyl(0.04, 0.02, 'LightFront', 24), loc=tuple(loc + n * 0.004), quat=q)
+        part('headlight_proj', bm_cyl(0.042, 0.03, 'Chrome', 24), loc=tuple(loc + n * 0.002), quat=q)
+        part('headlight_led', bm_cyl(0.03, 0.032, 'LightFront', 24), loc=tuple(loc + n * 0.003), quat=q)
         for k in range(4):
             a = math.pi / 4 + k * math.pi / 2
             off = q @ Vector((math.cos(a) * 0.088, math.sin(a) * 0.072, 0))
@@ -383,7 +390,7 @@ def build_details(S):
     loc, n = S.down(-2.25, 0.0)
     if loc: part('ducktail_lip', bm_box((0.04, 1.30, 0.025), 'Carbon'), smooth=False, loc=tuple(loc + Vector((0, 0, 0.008))))
 
-def build_wing():
+def build_wing(S):
     # NACA-4412-like section, chord 0.38, -9 deg, top at ~1.40 (above 1.32 roofline)
     c, xc, zc, aoa = 0.38, -2.02, 1.40, math.radians(9)
     sec = []
@@ -413,24 +420,44 @@ def build_wing():
         part('endplate', bm_box((0.46, 0.012, 0.24), 'Carbon'), smooth=False, loc=(xc - 0.03, s * 0.866, zc - 0.03), rot=(0, 0.06, 0))
     # swan-neck uprights: rise from fastback, arc over and grip the wing's top surface
     for s in (1, -1):
-        path = [(-1.74, s * 0.30, 0.96), (-1.75, s * 0.30, 1.18), (-1.79, s * 0.30, 1.38), (-1.86, s * 0.30, 1.47),
-                (-1.95, s * 0.30, 1.49), (-2.02, s * 0.30, 1.46), (-2.04, s * 0.30, 1.425)]
-        make_obj('swan_neck', sweep(path, (0, 1, 0), 0.018, 0.07, 'Carbon'), smooth=False)
+        y = s * 0.32; zb = S.down(-1.84, y)[0].z
+        path = [(-1.84, y, zb - 0.02), (-1.85, y, zb + 0.12), (-1.87, y, 1.24), (-1.90, y, 1.40), (-1.95, y, 1.485),
+                (-2.01, y, 1.50), (-2.06, y, 1.475), (-2.08, y, 1.445)]
+        tt = [0.20, 0.17, 0.12, 0.095, 0.08, 0.075, 0.07, 0.07]
+        make_obj('swan_neck', sweep(path, (0, 1, 0), 0.022, tt, 'Carbon'), smooth=False)
+        loc, n = S.down(-1.84, y)
+        on_surface('wing_foot', (0.26, 0.07, 0.012), 'MetalDark', loc, n)
+        part('wing_clamp', bm_box((0.11, 0.05, 0.012), 'MetalDark'), smooth=False, loc=(-2.055, y, 1.44), rot=(0, math.radians(9), 0))
+
+def seat_shell(hw_fn, bd_fn, length, n):
+    """Bucket shell: U section (opens +X, width Y) lofted along +Z with bolsters."""
+    rings = []
+    for i in range(n):
+        t = i / (n - 1); hw, bd, z = hw_fn(t), bd_fn(t), length * t
+        out = [(bd, -hw), (0.0, -hw), (-0.05, -hw * 0.7), (-0.06, 0.0), (-0.05, hw * 0.7), (0.0, hw), (bd, hw)]
+        inn = [(bd, hw - 0.035), (0.01, hw - 0.04), (-0.02, hw * 0.6), (-0.03, 0.0), (-0.02, -hw * 0.6), (0.01, -hw + 0.04), (bd, -hw + 0.035)]
+        rings.append([Vector((px, py, z)) for px, py in out + inn])
+    bm = loft(rings); set_mat(bm, 'Seat'); return bm
 
 def build_interior():
     part('tub', bm_box((1.85, 1.36, 0.30), 'Interior'), smooth=False, loc=(-0.10, 0, 0.42))
     part('dash', bm_box((0.34, 1.32, 0.16), 'Interior'), smooth=False, loc=(0.56, 0, 0.84), rot=(0, -0.25, 0))
     for s in (1, -1):
-        part('seat_base', bm_box((0.50, 0.46, 0.12), 'Seat'), smooth=False, loc=(-0.22, s * 0.36, 0.62))
-        part('seat_back', bm_box((0.12, 0.48, 0.66), 'Seat'), smooth=False, loc=(-0.56, s * 0.36, 0.93), rot=(0, -0.28, 0))
-        part('seat_stripe', bm_box((0.125, 0.06, 0.60), 'SeatAccent'), smooth=False, loc=(-0.555, s * 0.36, 0.93), rot=(0, -0.28, 0))
+        y0 = s * 0.33
+        back = seat_shell(lambda t: 0.20 - 0.05 * t - 0.03 * bump(t, 0.82, 0.18, 0.12), lambda t: 0.10 * (1 - 0.55 * t), 0.56, 8)
+        xform(back, loc=(-0.50, y0, 0.66), rot=(0, -0.30, 0))          # shell opens forward (+X), rises along Z
+        ob = make_obj('seat_back', back); subdivide(ob, 1)
+        base = seat_shell(lambda t: 0.19 - 0.02 * t, lambda t: 0.07 + 0.02 * t, 0.42, 6)
+        xform(base, loc=(-0.50, y0, 0.60), rot=(0, -math.pi / 2 + 0.10, 0))   # lay down: opens up, runs forward
+        ob = make_obj('seat_base', base); subdivide(ob, 1)
+        part('seat_stripe', bm_box((0.02, 0.05, 0.40), 'SeatAccent'), smooth=False, loc=(-0.47, y0, 0.92), rot=(0, -0.30, 0))
     sw = lathe([(0.17 + 0.016 * math.cos(a), 0.016 * math.sin(a)) for a in [2 * math.pi * k / 8 for k in range(8)]], 32, lambda j: 'Interior')
     part('steering', sw, loc=(0.30, 0.36, 0.93), rot=(0, 0, math.pi / 2), )
     # roll cage (RS clubsport): main hoop + diagonal
     for s in (1, -1):
-        make_obj('cage', sweep([(-0.78, s * 0.62, 0.55), (-0.80, s * 0.58, 1.15), (-0.80, s * 0.45, 1.24)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
-    make_obj('cage_top', sweep([(-0.80, 0.46, 1.24), (-0.80, -0.46, 1.24)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
-    make_obj('cage_diag', sweep([(-0.80, 0.55, 1.18), (-0.80, -0.60, 0.58)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
+        make_obj('cage', sweep([(-0.78, s * 0.60, 0.55), (-0.80, s * 0.55, 1.10), (-0.80, s * 0.42, 1.17)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
+    make_obj('cage_top', sweep([(-0.80, 0.43, 1.17), (-0.80, -0.43, 1.17)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
+    make_obj('cage_diag', sweep([(-0.80, 0.52, 1.12), (-0.80, -0.58, 0.58)], (1, 0, 0), 0.04, 0.04, 'MetalDark'), smooth=False)
 
 # ---------------------------------------------------------------- wheels
 def build_wheel(name, hub, axle):
@@ -549,7 +576,7 @@ def main():
     cabin = build_cabin()
     S = Surf([body, cabin])
     build_details(S)
-    build_wing()
+    build_wing(S)
     build_interior()
     wheels = []
     for nm, ax, s, axle in (('Wheel_FL', AX, 1, 'F'), ('Wheel_FR', AX, -1, 'F'), ('Wheel_RL', -AX, 1, 'R'), ('Wheel_RR', -AX, -1, 'R')):
