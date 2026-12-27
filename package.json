@@ -1,1 +1,31 @@
-{"author":"Aditya Chandrajit Deore","dependencies":{"three":"^0.188.0"},"description":"Extreme-graphics midnight wet-city highway racer in Three.js — high-poly detailed cars, planar wet reflections, bloom, rain, adaptive 60fps on integrated GPUs.","devDependencies":{"@types/three":"^0.188.0","gh-pages":"^6.3.0","playwright-core":"^1.66.1","typescript":"^7.1.2","vite":"^8.4.6"},"keywords":["threejs","webgl","racing","game","blender"],"license":"MIT","name":"neon-velocity-3d","scripts":{"build":"tsc --noEmit && vite build","deploy":"npm run build && gh-pages -d dist","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}
+{
+  "author": "Aditya Chandrajit Deore",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "description": "Forza-style daylight browser racer: six high-poly Blender cars, five biomes, vehicle physics, destructible props, traffic AI, adaptive 60fps.",
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "gh-pages": "^6.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "keywords": [
+    "threejs",
+    "webgl",
+    "racing",
+    "game",
+    "blender"
+  ],
+  "license": "MIT",
+  "name": "neon-velocity-3d",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "deploy": "npm run build && gh-pages -d dist",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "version": "2.0.0"
+}

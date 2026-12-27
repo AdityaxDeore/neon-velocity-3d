@@ -1,66 +1,93 @@
-# Neon Velocity 3D
+# Neon Velocity 3D — Horizon (v2)
 
-Extreme-graphics midnight wet-city highway racer. **Three.js / WebGL2**, playable in Chrome, assets authored in **Blender** (subdivision + bevel high-poly, GLB export, Cycles render).
+Forza-Horizon-style daylight browser racer. **Three.js / WebGL2**, playable in Chrome,
+cars authored in **Blender** (lofted cross-sections + subdivision, boolean wheel arches,
+GLB export, Cycles render) and **loaded at runtime**.
 
 **Play:** https://adityaxdeore.github.io/neon-velocity-3d/
 
-![Race](docs/shot-race.png)
-![Menu](docs/shot-menu.png)
-![Blender Cycles render](docs/blender-render.png)
+![Forest](docs/shot-race-forest.png)
+![Alpine](docs/shot-race-alpine.png)
+![Garage](docs/shot-garage.png)
+![Blender lineup](docs/blender-cars-lineup.png)
 
-## Gameplay
-Weave 5-lane traffic, chain near-misses for combo score, burn nitro, survive on 3 hull.
-8 paint colours, synthesized engine audio, touch controls, pause, 3 cameras, persistent best score.
+## Cars (garage, ←/→ to browse, 10 paints)
+Six distinct high-poly silhouettes (inspired shapes, no logos/trademarks), each with
+unique aero, wheels, lighting and a detailed interior for the cockpit camera:
 
+| Car | Triangles | Character |
+|---|---:|---|
+| Apex GT3 RS | 144,200 | swan-neck wing, fender louvers, roll cage |
+| Veloce 360 | 144,134 | side intakes, quad round taillights |
+| Hybrid 918 | 148,956 | glass canopy, top exhausts, low wing |
+| Heritage Speedster | 148,074 | open top, twin humps, stripes |
+| Stradale SF | 136,574 | slim LED, C-shaped taillights |
+| Corsa FXX | 132,462 | GT wing, shark fin, roll cage |
+
+Traffic drives the other five models with their own paints.
+
+## World — five biomes, seamless morphs
+Alpine snow pines · desert scrub/cacti/mesas · forest dappled shade · jungle wet
+(rain, mist, planar wet-road reflection) · rural fields/fences/barns. Biomes cycle
+every ~1.4 km with a ~300 m morph of sky, sun, fog, terrain and foliage.
+Displacement terrain, ~2,100 instanced trees/rocks/grass, guardrails, mountain ring,
+procedural sky + PMREM environment, sun shadows.
+
+## Physics & AI (proper systems, not arcade lerp)
+- **Vehicle dynamics** (`src/physics.ts`) — bicycle model with tire slip angles,
+  load-sensitive grip with smooth saturation, longitudinal/lateral weight transfer,
+  speed-sensitive steering rack, drift breakaway, guardrail bounce, and spring-damper
+  suspension (pitch/roll/heave + per-wheel travel) driving the body and wheels.
+- **Destructible props** (`src/props.ts`) — cones, barriers, crates, tire stacks with
+  rigid-body debris (launch velocity, angular spin, gravity, ground bounce/friction),
+  score bonuses and impact speed loss.
+- **Traffic AI** — perception of the car ahead and of the player approaching,
+  lane-graph pathfinding (every lane scored for occupancy/player proximity/change
+  cost), smooth lane changes with yaw/wheel steer, following distance and braking.
+- Rapier was evaluated and rejected: the world streams past a fixed-origin car, so a
+  full rigid-body world adds ~2 MB of WASM for contacts modelled analytically here.
+
+## Graphics
+PBR clearcoat paint with metallic flake, carbon 2×2 twill weave, glass, tire tread
+blocks + sidewalls, brake discs/calipers, LED headlights/taillight bars, ACES tone
+mapping, subtle bloom, SMAA, speed blur + warm daylight grade, chase camera with the
+car large in frame, cockpit and hood cameras, minimal HUD.
+Adaptive ULTRA/HIGH/SMOOTH tiers + dynamic resolution target 60 fps on integrated
+GPUs and scale detail up when the GPU allows.
+
+## Controls
 | Input | Action |
 |---|---|
-| W A S D / arrows | drive / steer |
+| W A S D / arrows | drive / steer (←/→ browse garage in menu) |
 | SHIFT | nitro |
 | SPACE | brake |
+| C | camera (chase / cockpit / hood) |
 | P / Esc | pause |
-| C | camera (chase / low / far) |
 | drag / touch buttons | steer, gas, brake, nitro |
 
-## Graphics (why it looks like this)
-- **High-poly detailed cars, not low-poly boxes** — hero car **114,862 triangles** at runtime
-  (extruded bevelled body shell, torus-arc fender flares, 72×28 torus tyres with instanced
-  tread blocks, 48-seg rims, 10 spokes, drilled brake discs, calipers, grille slats,
-  diffuser fins, GT wing, light internals). Traffic uses a 54,794-tri LOD of the same car.
-- **Blender pipeline** — `blender/build_assets.py` builds the same car + city block in
-  Blender with Subdivision Surface (level 3/4) + Bevel modifiers and Principled-BSDF PBR
-  materials (clearcoat paint, glass, emissive lights). Evaluated car: **188,724 triangles**.
-  Exports `public/models/neon_car.glb` + `neon_city.glb` (modifiers applied) and renders
-  `docs/blender-render.png` in Cycles. Source scene: `blender/neon_velocity.blend`.
-  Re-run: `blender -b --python blender/build_assets.py`
-- **Wet road** — real planar reflection (`Reflector`) under translucent asphalt with
-  procedural albedo / normal / roughness maps (puddle roughness ≈ mirror), env reflections.
-- **Lighting** — ACES filmic tone mapping, procedural night-city HDRI substitute (PMREM),
-  moon directional + soft shadows, neon point lights, headlight spotlight, volumetric
-  streetlight cones + exponential fog, emissive windows/neon signs.
-- **Post** — Unreal bloom, SMAA, custom grade pass: chromatic aberration, radial speed
-  blur, teal-orange grade, lifted blue shadows, vignette, film grain.
-- **Weather/FX** — 5,200 rain particles, wheel spray, underglow, light halos, blinking
-  rooftop beacons, animated gantry signs, instanced guardrail posts/delineators.
-- **Smooth on no-GPU laptops** — GPU-tier auto-detection with dynamic resolution scaling
-  (0.62–1.75 pixel ratio) and ULTRA → HIGH → SMOOTH tier drops (reflection/bloom/SMAA/
-  shadows/rain) targeting 60fps on integrated graphics, maxing detail when the GPU allows.
-  Instancing, shared materials/geometries, recycled city segments, zero per-frame allocation
-  in the hot loop.
+## Blender pipeline
+```bash
+blender -b --python blender/build_cars.py            # all 6 cars -> public/models/car_*.glb
+blender -b --python blender/build_cars.py -- --only gt3rs --render
+```
+Lofted station cross-sections (Catmull-Rom sampled) → subdivision level 2 → boolean
+wheel-arch cuts → detailed wheels/interiors/aero. Source: `blender/cars.blend`,
+counts in `blender/cars_report.json`.
 
 ## Run locally
 ```bash
 npm install
 npm run dev      # Vite dev server
 npm run build    # production build -> dist/
-npm run deploy   # build + publish to GitHub Pages (gh-pages branch)
-node scripts/qa.mjs   # headless Chromium QA: screenshots + FPS/tri report (serve dist on :8931 first)
+npm run deploy   # build + publish to GitHub Pages
+node scripts/qa.mjs   # headless QA screenshots (serve dist on :8931 first)
 ```
 
 ## Structure
-- `src/main.ts` — renderer, city, traffic, post-processing, adaptive quality, game loop
-- `src/car.ts` — high-poly car builder (hero + LODs)
-- `src/textures.ts` — procedural PBR maps (asphalt, facades, neon signs)
-- `blender/` — Blender source scene + headless build/export/render script
-- `public/models/` — exported GLBs
-
-Built by Aditya Chandrajit Deore. MIT license.
+- `src/main.ts` — game loop, garage, traffic AI, cameras, post, adaptive quality
+- `src/cars.ts` — GLB loading (lazy per car), PBR material library, traffic clones
+- `src/environment.ts` — five-biome world, sky/sun/fog, instanced foliage, morphs
+- `src/physics.ts` — vehicle dynamics + suspension
+- `src/props.ts` — destructible props + debris
+- `src/textures.ts` — procedural asphalt PBR maps
+- `blender/build_cars.py` — Blender car factory (6 cars)

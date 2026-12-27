@@ -1,0 +1,32 @@
+{
+  "gt3rs": {
+    "name": "Apex GT3 RS",
+    "tris": 144200,
+    "glb_bytes": 634888
+  },
+  "modena": {
+    "name": "Veloce 360",
+    "tris": 144134,
+    "glb_bytes": 660136
+  },
+  "spyder918": {
+    "name": "Hybrid 918",
+    "tris": 148956,
+    "glb_bytes": 773996
+  },
+  "speedster": {
+    "name": "Heritage Speedster",
+    "tris": 148074,
+    "glb_bytes": 671520
+  },
+  "sf90": {
+    "name": "Stradale SF",
+    "tris": 136574,
+    "glb_bytes": 620256
+  },
+  "fxxk": {
+    "name": "Corsa FXX",
+    "tris": 132462,
+    "glb_bytes": 598088
+  }
+}
