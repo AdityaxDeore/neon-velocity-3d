@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Neon Velocity 3D — Midnight Wet-City Racer</title>
+<meta name="description" content="Extreme-graphics Three.js highway racer: high-poly cars, wet planar reflections, bloom, rain, 60fps adaptive quality." />
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div class="hud-box"><span class="hud-label">SCORE</span><span id="score">0</span></div>
+    <div class="hud-box"><span class="hud-label">COMBO</span><span id="combo">×1</span></div>
+    <div class="hud-box"><span class="hud-label">HULL</span><span id="hull">♥♥♥</span></div>
+    <div class="hud-box right"><span class="hud-label">FPS · QUALITY</span><span id="fps">—</span></div>
+  </div>
+  <div id="toast"></div>
+  <div id="speedo">
+    <div id="speed">0</div><div id="speed-unit">km/h</div>
+    <div id="nitro-wrap"><div id="nitro"></div></div>
+    <div id="nitro-label">NITRO · SHIFT</div>
+  </div>
+  <button id="pause-btn" aria-label="Pause">❚❚</button>
+</div>
+
+<div id="touch" class="hidden">
+  <div class="touch-side">
+    <button id="t-left">◀</button><button id="t-right">▶</button>
+  </div>
+  <div class="touch-side">
+    <button id="t-brake">BRAKE</button><button id="t-nitro">NITRO</button><button id="t-gas">GAS</button>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="menu-card">
+    <div class="menu-kicker">THREE.JS · WEBGL2 · BLENDER PIPELINE</div>
+    <h1>NEON<span>VELOCITY</span></h1>
+    <p class="menu-sub">Midnight wet-city highway. Weave traffic, chain near-misses, burn nitro.<br/>High-poly cars · planar wet reflections · bloom · rain · adaptive 60fps.</p>
+    <div class="paint-row" id="paints"></div>
+    <button id="start">START RACE</button>
+    <div class="controls">
+      <span><b>W A S D / ←↑↓→</b> drive</span><span><b>SHIFT</b> nitro</span>
+      <span><b>SPACE</b> brake</span><span><b>P</b> pause</span><span><b>C</b> camera</span>
+    </div>
+    <div id="best"></div>
+  </div>
+</div>
+
+<div id="gameover" class="hidden">
+  <div class="menu-card">
+    <div class="menu-kicker">HULL BREACHED</div>
+    <h1 class="small">WRECKED</h1>
+    <p class="menu-sub" id="final-stats"></p>
+    <button id="restart">RACE AGAIN</button>
+  </div>
+</div>
+
+<div id="loading">LOADING CITY…</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
