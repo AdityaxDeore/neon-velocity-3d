@@ -3,27 +3,24 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Neon Velocity 3D — Midnight Wet-City Racer</title>
-<meta name="description" content="Extreme-graphics Three.js highway racer: high-poly cars, wet planar reflections, bloom, rain, 60fps adaptive quality." />
-  <script type="module" crossorigin src="./assets/index-B9QKWZbg.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BCphTpZ9.css">
+<title>Neon Velocity 3D — Horizon</title>
+<meta name="description" content="Forza-style daylight browser racer: six high-poly Blender cars, five biomes, Three.js, adaptive 60fps." />
+  <script type="module" crossorigin src="./assets/index-6e5KHDia.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-P9qqjNfC.css">
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="vignette"></div>
 
 <div id="hud" class="hidden">
   <div id="hud-top">
-    <div class="hud-box"><span class="hud-label">SCORE</span><span id="score">0</span></div>
-    <div class="hud-box"><span class="hud-label">COMBO</span><span id="combo">×1</span></div>
-    <div class="hud-box"><span class="hud-label">HULL</span><span id="hull">♥♥♥</span></div>
-    <div class="hud-box right"><span class="hud-label">FPS · QUALITY</span><span id="fps">—</span></div>
+    <div class="hud-box"><span id="score">0</span><span class="hud-label">SCORE</span></div>
+    <div class="hud-box"><span id="combo">×1</span><span class="hud-label">COMBO</span></div>
+    <div class="hud-box right"><span id="biome-name">FOREST</span><span class="hud-label" id="fps">—</span></div>
   </div>
   <div id="toast"></div>
   <div id="speedo">
     <div id="speed">0</div><div id="speed-unit">km/h</div>
     <div id="nitro-wrap"><div id="nitro"></div></div>
-    <div id="nitro-label">NITRO · SHIFT</div>
   </div>
   <button id="pause-btn" aria-label="Pause">❚❚</button>
 </div>
@@ -38,17 +35,27 @@
 </div>
 
 <div id="menu">
-  <div class="menu-card">
-    <div class="menu-kicker">THREE.JS · WEBGL2 · BLENDER PIPELINE</div>
-    <h1>NEON<span>VELOCITY</span></h1>
-    <p class="menu-sub">Midnight wet-city highway. Weave traffic, chain near-misses, burn nitro.<br/>High-poly cars · planar wet reflections · bloom · rain · adaptive 60fps.</p>
-    <div class="paint-row" id="paints"></div>
+  <div class="menu-top">
+    <div class="menu-kicker">NEON VELOCITY <span>HORIZON</span></div>
+    <div id="best"></div>
+  </div>
+  <div class="garage">
+    <button id="car-prev" class="car-arrow" aria-label="Previous car">‹</button>
+    <div class="car-info">
+      <div id="car-name">APEX GT3 RS</div>
+      <div id="car-sub">Track weapon · swan-neck wing</div>
+      <div id="car-stats"></div>
+      <div class="paint-row" id="paints"></div>
+      <div id="car-dots"></div>
+    </div>
+    <button id="car-next" class="car-arrow" aria-label="Next car">›</button>
+  </div>
+  <div class="menu-bottom">
     <button id="start">START RACE</button>
     <div class="controls">
-      <span><b>W A S D / ←↑↓→</b> drive</span><span><b>SHIFT</b> nitro</span>
-      <span><b>SPACE</b> brake</span><span><b>P</b> pause</span><span><b>C</b> camera</span>
+      <span><b>WASD / ↑↓</b> drive</span><span><b>SHIFT</b> nitro</span>
+      <span><b>C</b> camera</span><span><b>P</b> pause</span><span><b>←→</b> garage</span>
     </div>
-    <div id="best"></div>
   </div>
 </div>
 
@@ -58,9 +65,10 @@
     <h1 class="small">WRECKED</h1>
     <p class="menu-sub" id="final-stats"></p>
     <button id="restart">RACE AGAIN</button>
+    <button id="to-garage" class="ghost">GARAGE</button>
   </div>
 </div>
 
-<div id="loading">LOADING CITY…</div>
+<div id="loading">LOADING CAR…</div>
 </body>
 </html>
