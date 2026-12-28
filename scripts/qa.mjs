@@ -13,7 +13,7 @@ const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); console.log('[console]', m.type(), m.text()); });
 page.on('pageerror', e => errors.push(String(e)));
 for (const s of shots) {
-  await page.goto(`${base}?${s.query}`, { waitUntil: 'load', timeout: 60000 });
+  await page.goto(`${base}?${s.query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   await page.waitForTimeout(+(process.env.QA_WAIT || 9000));
   await page.screenshot({ path: `docs/shot-${s.name}.png`, timeout: 120000 });
   const info = await page.evaluate(() => {

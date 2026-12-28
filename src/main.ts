@@ -462,12 +462,12 @@ function animate() {
     camera.fov = THREE.MathUtils.lerp(camera.fov, 64 + speed * 0.12, dt * 3);
   } else {
     // chase: car large in frame (Forza rear chase)
-    camPos.set(playerX * 0.74, 1.62, 5.55);
+    camPos.set(playerX * 0.78, 1.45, 5.0);
     camera.position.lerp(camPos, Math.min(1, dt * (shot ? 12 : 4.6)));
     camera.position.x += shX; camera.position.y += shY;
-    camTarget.set(playerX * 0.92, 0.78, -11);
+    camTarget.set(playerX * 0.94, 0.74, -10);
     camera.lookAt(camTarget);
-    const targetFov = 55 + (speed / 95) * 13 + (wantNitro && gas ? 4 : 0);
+    const targetFov = 51 + (speed / 95) * 11 + (wantNitro && gas ? 4 : 0);
     camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 3.2);
   }
   camera.updateProjectionMatrix();
@@ -511,7 +511,7 @@ selectCar(carIdx).then(() => {
   if (shot) {
     startRace();
     vehicle.vx = 44; speed = 44;
-    camera.position.set(0, 1.62, 5.55);
+    camera.position.set(0, 1.45, 5.0);
   }
 });
 animate();

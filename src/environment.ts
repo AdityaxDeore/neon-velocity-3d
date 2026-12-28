@@ -136,7 +136,7 @@ function fbm(x: number, z: number, octaves: number): number {
 // ------------------------------------------------------------------- biomes
 type FoliageType = 'pine' | 'broadleaf' | 'palm' | 'cactus' | 'scrub' | 'rock' | 'grass' | 'fence' | 'hay' | 'sign' | 'marker';
 const FOLIAGE_TYPES: FoliageType[] = ['pine', 'broadleaf', 'palm', 'cactus', 'scrub', 'rock', 'grass', 'fence', 'hay', 'sign', 'marker'];
-const TREE_TYPES = new Set<FoliageType>(['pine', 'broadleaf', 'palm']);
+const TREE_TYPES = new Set<FoliageType>(['pine', 'broadleaf', 'palm', 'scrub']);
 const FIXED_TYPES = new Set<FoliageType>(['fence', 'sign', 'marker']); // road furniture: never thinned by quality
 
 interface BiomeDef {
@@ -564,15 +564,27 @@ function cactusGeometry(): THREE.BufferGeometry {
     part(new THREE.SphereGeometry(0.17, 8, 6), 0x478a4c, { x: 0.92, y: 3.22 }),
   ]);
 }
+/** Bush: low dome of crossed leaf cards (same atlas/material as trees). */
 function scrubGeometry(): THREE.BufferGeometry {
-  return mergeParts([
-    part(blob(0.85, 21.4, 0.62, 1), 0x5d7a42, { y: 0.42 }),
-    part(blob(0.62, 8.8, 0.6, 1), 0x6b8a4a, { x: 0.55, y: 0.34, z: 0.2 }),
-    part(blob(0.55, 15.2, 0.6, 1), 0x4f6d3a, { x: -0.5, y: 0.3, z: -0.25 }),
-  ]);
+  const rng = mulberry32(2121);
+  const leaves: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 14; i++) {
+    const th = rng() * Math.PI * 2, rad = Math.sqrt(rng()) * 0.85;
+    const px = Math.cos(th) * rad, pz = Math.sin(th) * rad;
+    const py = 0.32 + (1 - rad / 0.85) * 0.38 + rng() * 0.12;
+    const size = 0.85 + rng() * 0.45;
+    for (let c = 0; c < 2; c++) {
+      const g = card(size, size, ATLAS.leaf, true);
+      g.rotateY(rng() * Math.PI + c * Math.PI / 2);
+      g.rotateX((rng() - 0.5) * 0.9);
+      g.translate(px, py, pz);
+      leaves.push(g);
+    }
+  }
+  return crownShade(mergeParts(leaves), 0, 0.4, 0, 1.6, 0.9, 0, 1.1);
 }
 function rockGeometry(): THREE.BufferGeometry {
-  const geo = blob(1, 42.6, 0.74, 1);
+  const geo = blob(1, 42.6, 0.74, 3);
   geo.translate(0, 0.42, 0);
   return paint(geo, 0x8a8d90);
 }

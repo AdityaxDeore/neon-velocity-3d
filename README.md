@@ -1,4 +1,4 @@
-# Neon Velocity 3D — Horizon (v2)
+# Neon Velocity 3D — Horizon (v3)
 
 Forza-Horizon-style daylight browser racer. **Three.js / WebGL2**, playable in Chrome,
 cars authored in **Blender** (lofted cross-sections + subdivision, boolean wheel arches,
@@ -9,7 +9,9 @@ GLB export, Cycles render) and **loaded at runtime**.
 ![Forest](docs/shot-race-forest.png)
 ![Alpine](docs/shot-race-alpine.png)
 ![Garage](docs/shot-garage.png)
-![Blender lineup](docs/blender-cars-lineup.png)
+![GT3 render](docs/renders/gt3rs_34.png)
+![Modena render](docs/renders/modena_34.png)
+![FXX render](docs/renders/fxxk_rear.png)
 
 ## Cars (garage, ←/→ to browse, 10 paints)
 Six distinct high-poly silhouettes (inspired shapes, no logos/trademarks), each with
@@ -17,12 +19,12 @@ unique aero, wheels, lighting and a detailed interior for the cockpit camera:
 
 | Car | Triangles | Character |
 |---|---:|---|
-| Apex GT3 RS | 144,200 | swan-neck wing, fender louvers, roll cage |
-| Veloce 360 | 144,134 | side intakes, quad round taillights |
-| Hybrid 918 | 148,956 | glass canopy, top exhausts, low wing |
-| Heritage Speedster | 148,074 | open top, twin humps, stripes |
-| Stradale SF | 136,574 | slim LED, C-shaped taillights |
-| Corsa FXX | 132,462 | GT wing, shark fin, roll cage |
+| Apex GT3 RS | 116,116 | swan-neck wing, fender louvers, roll cage |
+| Veloce 360 | 117,196 | side intakes, quad round taillights |
+| Hybrid 918 | 115,678 | glass canopy, top exhausts, low wing |
+| Heritage Speedster | 95,504 | open top, twin humps, stripes |
+| Stradale SF | 113,040 | slim LED, C-shaped taillights |
+| Corsa FXX | 106,044 | GT wing, shark fin, roll cage |
 
 Traffic drives the other five models with their own paints.
 
@@ -30,8 +32,10 @@ Traffic drives the other five models with their own paints.
 Alpine snow pines · desert scrub/cacti/mesas · forest dappled shade · jungle wet
 (rain, mist, planar wet-road reflection) · rural fields/fences/barns. Biomes cycle
 every ~1.4 km with a ~300 m morph of sky, sun, fog, terrain and foliage.
-Displacement terrain, ~2,100 instanced trees/rocks/grass, guardrails, mountain ring,
-procedural sky + PMREM environment, sun shadows.
+v3: alpha-cut foliage-card trees (pine needle layers + broadleaf clusters, wind sway),
+splat terrain textures, detailed asphalt, sky/cloud shader + PMREM, aerial fog,
+guardrails/signs, displacement terrain, instancing, sun shadows. Cars rebuilt v3:
+proper proportions/greenhouse/haunches, Cycles render per car in docs/renders/.
 
 ## Physics & AI (proper systems, not arcade lerp)
 - **Vehicle dynamics** (`src/physics.ts`) — bicycle model with tire slip angles,
